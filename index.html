@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Roblox Lua Hacker Generator - Login</title>
+  <style>
+    body {
+      font-family: 'Courier New', monospace;
+      background-color: #0d0d0d;
+      color: #00ff00;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+
+    h1 {
+      color: #ff0000;
+      text-shadow: 0 0 5px #ff0000, 0 0 10px #00ff00;
+      margin-bottom: 20px;
+    }
+
+    input, button {
+      margin: 10px 0;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #00ff00;
+      background-color: #111;
+      color: #00ff00;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: bold;
+      background-color: #ff0000;
+      border: 2px solid #00ff00;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background-color: #00ff00;
+      color: #0d0d0d;
+      border-color: #ff0000;
+    }
+
+    #generator {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    pre {
+      background-color: #111;
+      color: #00ff00;
+      width: 460px;
+      padding: 15px;
+      margin-top: 20px;
+      border: 2px solid #00ff00;
+      border-radius: 5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      text-shadow: 0 0 2px #00ff00;
+    }
+  </style>
+</head>
+<body>
+  <div id="login">
+    <h1>Login</h1>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">LOGIN</button>
+    <p id="loginError"></p>
+  </div>
+
+  <div id="generator">
+    <h1>Roblox Lua Hacker Generator</h1>
+    <input type="text" id="prompt" placeholder="Enter your script request...">
+    <button onclick="generateScript()">GENERATE</button>
+    <pre id="output">Your Lua script will appear here...</pre>
+  </div>
+
+  <script>
+    const correctUsername = "nao";
+    const correctPassword = "20110809";
+
+    function login() {
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      const error = document.getElementById("loginError");
+
+      if (username === correctUsername && password === correctPassword) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("generator").style.display = "flex";
+      } else {
+        error.textContent = "Incorrect username or password!";
+        error.style.color = "#ff0000";
+      }
+    }
+
+    async function generateScript() {
+      const prompt = document.getElementById('prompt').value;
+      const output = document.getElementById('output');
+      output.textContent = "Hacking the Lua scripts... ⏳";
+
+      if (!prompt) {
+        output.textContent = "Enter a request to generate a script!";
+        return;
+      }
+
+      try {
+        const response = await fetch("https://api.openai.com/v1/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer YOUR_OPENAI_API_KEY"
+          },
+          body: JSON.stringify({
+            model: "text-davinci-003",
+            prompt: `Write a complete Roblox Lua script for this request: ${prompt}. Provide only Lua code.`,
+            max_tokens: 500,
+            temperature: 0.7
+          })
+        });
+
+        const data = await response.json();
+        output.textContent = data.choices[0].text.trim();
+      } catch (err) {
+        output.textContent = "Error generating script: " + err;
+      }
+    }
+  </script>
+</body>
+</html>
